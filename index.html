@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Public API Playground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ─── CSS Variables ─── */
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --card: #16161f;
+      --border: #2a2a3a;
+      --accent1: #7b5ea7;   /* purple */
+      --accent2: #3ecfcf;   /* teal */
+      --accent3: #f0804e;   /* orange */
+      --accent4: #5ab98a;   /* green */
+      --text: #e8e8f0;
+      --muted: #7a7a96;
+      --font-display: 'Syne', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+      --font-body: 'DM Sans', sans-serif;
+      --radius: 16px;
+      --glow1: 0 0 40px rgba(123,94,167,0.25);
+      --glow2: 0 0 40px rgba(62,207,207,0.2);
+      --glow3: 0 0 40px rgba(240,128,78,0.2);
+      --glow4: 0 0 40px rgba(90,185,138,0.2);
+    }
+
+    /* ─── Reset & Base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── Background grid ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(123,94,167,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(123,94,167,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── Header ─── */
+    header {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 64px 24px 48px;
+    }
+
+    .header-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--accent2);
+      background: rgba(62,207,207,0.08);
+      border: 1px solid rgba(62,207,207,0.2);
+      border-radius: 100px;
+      padding: 5px 14px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    header h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 30%, var(--accent1) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 14px;
+    }
+
+    header p {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* ─── Grid ─── */
+    .grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* ─── Card ─── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      animation: fadeUp 0.6s ease both;
+    }
+    .card:hover { transform: translateY(-4px); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+    .card:nth-child(3) { animation-delay: 0.3s; }
+    .card:nth-child(4) { animation-delay: 0.4s; }
+
+    .card:nth-child(1):hover { box-shadow: var(--glow1); border-color: rgba(123,94,167,0.4); }
+    .card:nth-child(2):hover { box-shadow: var(--glow2); border-color: rgba(62,207,207,0.4); }
+    .card:nth-child(3):hover { box-shadow: var(--glow3); border-color: rgba(240,128,78,0.4); }
+    .card:nth-child(4):hover { box-shadow: var(--glow4); border-color: rgba(90,185,138,0.4); }
+
+    /* ─── Card Header Strip ─── */
+    .card-header {
+      padding: 22px 24px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .card-icon {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .card:nth-child(1) .card-icon { background: rgba(123,94,167,0.15); }
+    .card:nth-child(2) .card-icon { background: rgba(62,207,207,0.1); }
+    .card:nth-child(3) .card-icon { background: rgba(240,128,78,0.1); }
+    .card:nth-child(4) .card-icon { background: rgba(90,185,138,0.1); }
+
+    .card-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; }
+    .card-subtitle { font-size: 0.75rem; color: var(--muted); font-family: var(--font-mono); margin-top: 2px; }
+
+    /* ─── Card Body ─── */
+    .card-body { padding: 22px 24px; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+
+    /* ─── Buttons ─── */
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary { color: #fff; }
+    .card:nth-child(1) .btn-primary { background: linear-gradient(135deg, #6b4f9a, #8a68b5); }
+    .card:nth-child(2) .btn-primary { background: linear-gradient(135deg, #2aabab, #50d9d9); color: #0a0a0f; }
+    .card:nth-child(3) .btn-primary { background: linear-gradient(135deg, #d96b38, #f0804e); }
+    .card:nth-child(4) .btn-primary { background: linear-gradient(135deg, #3d9669, #5ab98a); }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.09); color: var(--text); }
+
+    /* ─── Result Areas ─── */
+    .result-area {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 80px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+    }
+
+    /* ─── Loading ─── */
+    .loader {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      color: var(--muted); font-size: 0.85rem; font-family: var(--font-mono);
+      padding: 20px 0;
+    }
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent2);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── Error ─── */
+    .error-msg {
+      background: rgba(255,70,70,0.08);
+      border: 1px solid rgba(255,70,70,0.2);
+      color: #ff7070;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+    }
+
+    /* ─── Dog Card Results ─── */
+    .dog-image-wrap {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .dog-image-wrap img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      display: block;
+      border-radius: 10px;
+      transition: transform 0.4s ease;
+    }
+    .dog-image-wrap img:hover { transform: scale(1.03); }
+
+    .breed-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(123,94,167,0.15);
+      color: #b09ad8;
+      border: 1px solid rgba(123,94,167,0.3);
+      border-radius: 100px;
+      padding: 4px 12px;
+    }
+
+    /* ─── Joke Card Results ─── */
+    .joke-setup {
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    .joke-punchline {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent2);
+      border-left: 3px solid var(--accent2);
+      padding-left: 12px;
+      line-height: 1.5;
+    }
+
+    /* ─── User Card Results ─── */
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .user-avatar {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(240,128,78,0.4);
+      flex-shrink: 0;
+    }
+    .user-name {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .user-detail {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+    .user-detail span { color: var(--text); }
+    .user-extra {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px;
+    }
+    .user-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 100px;
+      border: 1px solid rgba(240,128,78,0.25);
+      background: rgba(240,128,78,0.08);
+      color: #f5a07a;
+    }
+
+    /* ─── Posts Card ─── */
+    .endpoint-tabs {
+      display: flex; gap: 6px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: lowercase;
+    }
+    .tab-btn.active {
+      background: rgba(90,185,138,0.12);
+      border-color: rgba(90,185,138,0.35);
+      color: var(--accent4);
+    }
+    .tab-btn:hover:not(.active) { background: rgba(255,255,255,0.05); color: var(--text); }
+
+    .posts-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .post-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      animation: fadeUp 0.3s ease both;
+    }
+    .post-item-title {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px;
+      line-height: 1.4;
+      text-transform: capitalize;
+    }
+    .post-item-body {
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .post-item-meta {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: rgba(90,185,138,0.6);
+      margin-top: 6px;
+    }
+
+    .post-photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .post-photo-grid img {
+      width: 100%; aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 7px;
+      background: var(--border);
+    }
+
+    /* ─── Toast / Copy feedback ─── */
+    .toast {
+      position: fixed;
+      bottom: 28px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--accent2);
+      color: #0a0a0f;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 9px 20px;
+      border-radius: 100px;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 999;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ─── Footer ─── */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 0 24px 40px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+    footer a { color: var(--accent2); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ── -->
+  <header>
+    <div class="header-tag">✦ Live API Integration</div>
+    <h1>Public API Playground</h1>
+    <p>Four live APIs, one interface. Fetch dogs, jokes, random users, and placeholder data — all in real time.</p>
+  </header>
+
+  <!-- ── Cards Grid ── -->
+  <main class="grid">
+
+    <!-- ═══ Card 1: Dog Finder ═══ -->
+    <div class="card" id="dogCard">
+      <div class="card-header">
+        <div class="card-icon">🐶</div>
+        <div>
+          <div class="card-title">Dog Finder</div>
+          <div class="card-subtitle">dog.ceo/api — GET random image</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="getDog()">Get Dog</button>
+          <button class="btn btn-ghost" id="copyDogUrl" onclick="copyDogURL()" disabled>Copy URL</button>
+        </div>
+        <div class="result-area" id="dogResult">
+          <div class="placeholder">// press Get Dog to fetch</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Card 2: Joke Generator ═══ -->
+    <div class="card" id="jokeCard">
+      <div class="card-header">
+        <div class="card-icon">😄</div>
+        <div>
+          <div class="card-title">Joke Generator</div>
+          <div class="card-subtitle">official-joke-api — GET random joke</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="getJoke()">Get Joke</button>
+          <button class="btn btn-ghost" onclick="getJoke()">Next Joke →</button>
+        </div>
+        <div class="result-area" id="jokeResult">
+          <div class="placeholder">// press Get Joke to laugh</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Card 3: Random User Profile ═══ -->
+    <div class="card" id="userCard">
+      <div class="card-header">
+        <div class="card-icon">👤</div>
+        <div>
+          <div class="card-title">Random User Profile</div>
+          <div class="card-subtitle">randomuser.me/api — GET user</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="getUser()">Get User</button>
+        </div>
+        <div class="result-area" id="userResult">
+          <div class="placeholder">// press Get User to meet someone</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Card 4: JSON Placeholder ═══ -->
+    <div class="card" id="jsonCard">
+      <div class="card-header">
+        <div class="card-icon">📦</div>
+        <div>
+          <div class="card-title">JSON Placeholder</div>
+          <div class="card-subtitle">jsonplaceholder.typicode.com — GET data</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <!-- Endpoint tabs -->
+        <div class="endpoint-tabs">
+          <button class="tab-btn active" data-ep="posts" onclick="selectTab(this, 'posts')">posts</button>
+          <button class="tab-btn" data-ep="comments" onclick="selectTab(this, 'comments')">comments</button>
+          <button class="tab-btn" data-ep="albums" onclick="selectTab(this, 'albums')">albums</button>
+          <button class="tab-btn" data-ep="photos" onclick="selectTab(this, 'photos')">photos</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="getJSON()">Fetch Data</button>
+        </div>
+        <div class="result-area" id="jsonResult">
+          <div class="placeholder">// select an endpoint and fetch</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    Built with vanilla HTML · CSS · JavaScript &nbsp;|&nbsp; All APIs are public &amp; free &nbsp;|&nbsp;
+    <a href="https://dog.ceo">dog.ceo</a> &nbsp;·&nbsp;
+    <a href="https://official-joke-api.appspot.com">joke-api</a> &nbsp;·&nbsp;
+    <a href="https://randomuser.me">randomuser.me</a> &nbsp;·&nbsp;
+    <a href="https://jsonplaceholder.typicode.com">jsonplaceholder</a>
+  </footer>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+<script>
+  // ──────────────────────────────────────────────
+  // Utility helpers
+  // ──────────────────────────────────────────────
+
+  /** Show a toast message briefly */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  /** Render a loading spinner into a result area */
+  function setLoading(id) {
+    document.getElementById(id).innerHTML = `
+      <div class="loader">
+        <div class="spinner"></div>
+        fetching…
+      </div>`;
+  }
+
+  /** Render an error message */
+  function setError(id, msg) {
+    document.getElementById(id).innerHTML = `<div class="error-msg">⚠ ${msg}</div>`;
+  }
+
+  // ──────────────────────────────────────────────
+  // 1. Dog Finder
+  //    API: https://dog.ceo/api/breeds/image/random
+  //    Extracts breed name from the image URL path.
+  // ──────────────────────────────────────────────
+  let currentDogURL = '';
+
+  async function getDog() {
+    setLoading('dogResult');
+    document.getElementById('copyDogUrl').disabled = true;
+
+    try {
+      const res  = await fetch('https://dog.ceo/api/breeds/image/random');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      // Parse breed from URL: .../breeds/<breed>/...
+      const parts = data.message.split('/');
+      const breedIdx = parts.indexOf('breeds') + 1;
+      const rawBreed = parts[breedIdx] || 'unknown';
+      const breed    = rawBreed.replace(/-/g, ' ');   // e.g. "labrador retriever"
+
+      currentDogURL = data.message;
+
+      document.getElementById('dogResult').innerHTML = `
+        <div class="dog-image-wrap">
+          <img src="${data.message}" alt="${breed}" loading="lazy" />
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+          <span style="font-size:0.78rem; color:var(--muted); font-family:var(--font-mono);">breed:</span>
+          <span class="breed-tag">${breed}</span>
+        </div>`;
+
+      document.getElementById('copyDogUrl').disabled = false;
+
+    } catch (err) {
+      setError('dogResult', `Failed to fetch dog image. ${err.message}`);
+    }
+  }
+
+  /** Copy the current dog image URL to clipboard */
+  function copyDogURL() {
+    if (!currentDogURL) return;
+    navigator.clipboard.writeText(currentDogURL)
+      .then(() => showToast('✓ Image URL copied!'))
+      .catch(() => showToast('Copy failed — try manually'));
+  }
+
+  // ──────────────────────────────────────────────
+  // 2. Joke Generator
+  //    API: https://official-joke-api.appspot.com/random_joke
+  //    Shows setup + punchline with a fun reveal.
+  // ──────────────────────────────────────────────
+
+  async function getJoke() {
+    setLoading('jokeResult');
+
+    try {
+      const res  = await fetch('https://official-joke-api.appspot.com/random_joke');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      document.getElementById('jokeResult').innerHTML = `
+        <p class="joke-setup">"${data.setup}"</p>
+        <div style="height:1px; background:var(--border);"></div>
+        <p class="joke-punchline">${data.punchline}</p>
+        <p style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted); margin-top:4px;">
+          #${data.id} · ${data.type}
+        </p>`;
+
+    } catch (err) {
+      setError('jokeResult', `Could not fetch a joke. ${err.message}`);
+    }
+  }
+
+  // ──────────────────────────────────────────────
+  // 3. Random User Profile
+  //    API: https://randomuser.me/api/
+  //    Shows name, photo, email, country, age, phone.
+  // ──────────────────────────────────────────────
+
+  async function getUser() {
+    setLoading('userResult');
+
+    try {
+      const res  = await fetch('https://randomuser.me/api/');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const u    = data.results[0];
+
+      const fullName = `${u.name.title} ${u.name.first} ${u.name.last}`;
+      const photo    = u.picture.large;
+      const email    = u.email;
+      const country  = u.location.country;
+      const age      = u.dob.age;
+      const phone    = u.phone;
+
+      document.getElementById('userResult').innerHTML = `
+        <div class="user-profile">
+          <img class="user-avatar" src="${photo}" alt="${fullName}" />
+          <div>
+            <div class="user-name">${fullName}</div>
+            <div class="user-detail">
+              📧 <span>${email}</span><br>
+              🌍 <span>${country}</span>
+            </div>
+          </div>
+        </div>
+        <div class="user-extra">
+          <span class="user-badge">🎂 Age ${age}</span>
+          <span class="user-badge">📞 ${phone}</span>
+          <span class="user-badge">⚧ ${u.gender}</span>
+        </div>`;
+
+    } catch (err) {
+      setError('userResult', `Failed to load user. ${err.message}`);
+    }
+  }
+
+  // ──────────────────────────────────────────────
+  // 4. JSON Placeholder
+  //    API: https://jsonplaceholder.typicode.com/{endpoint}
+  //    Supports: posts, comments, albums, photos
+  // ──────────────────────────────────────────────
+
+  let activeEndpoint = 'posts';
+
+  /** Switch active tab */
+  function selectTab(el, endpoint) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    activeEndpoint = endpoint;
+  }
+
+  async function getJSON() {
+    setLoading('jsonResult');
+
+    // Fetch only first 5 items for a clean display
+    const url = `https://jsonplaceholder.typicode.com/${activeEndpoint}?_limit=5`;
+
+    try {
+      const res  = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      let html = `<div class="posts-list">`;
+
+      if (activeEndpoint === 'photos') {
+        // Photo grid layout
+        html += `<div class="post-photo-grid">`;
+        data.forEach(item => {
+          html += `<img src="${item.thumbnailUrl}" alt="${item.title}" loading="lazy" title="${item.title}"/>`;
+        });
+        html += `</div>`;
+        html += `<p style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">Showing 5 of ${activeEndpoint}</p>`;
+
+      } else {
+        data.forEach(item => {
+          const title = item.title || item.name || item.email || '—';
+          const body  = item.body  || item.email || '';
+          const meta  = `id:${item.id}` + (item.userId ? ` · userId:${item.userId}` : '') + (item.postId ? ` · postId:${item.postId}` : '');
+
+          html += `
+            <div class="post-item">
+              <div class="post-item-title">${title}</div>
+              ${body ? `<div class="post-item-body">${body.substring(0, 100)}${body.length > 100 ? '…' : ''}</div>` : ''}
+              <div class="post-item-meta">${meta}</div>
+            </div>`;
+        });
+      }
+
+      html += `</div>`;
+      document.getElementById('jsonResult').innerHTML = html;
+
+    } catch (err) {
+      setError('jsonResult', `Failed to fetch ${activeEndpoint}. ${err.message}`);
+    }
+  }
+</script>
+</body>
+</html>
